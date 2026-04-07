@@ -1,0 +1,116 @@
+<html>
+  <head>
+    <style>
+      .input-container {
+        background: #ffffff;
+        padding: 25px 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .input-container label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .styled-input {
+        width: 250px;
+        padding: 10px 12px;
+        border: 2px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      .styled-input:focus {
+        border-color: #4caf50;
+        box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+      }
+
+      .styled-input::placeholder {
+        color: #aaa;
+      }
+    </style>
+  </head>
+
+  <body>
+    <input
+      type="text"
+      id="searchTxt"
+      value="test-info"
+      class="styled-input"
+      onkeyup="filter()"
+    />
+    <br /><br />
+
+    <button onclick="filter()">Filter</button>
+    <br /><br />
+
+    <div id="data">
+      <select id="countriesOptions">
+        <option>India</option>
+        <option>USA</option>
+        <option>Iran</option>
+        <option>UK</option>
+        <option>Pakistan</option>
+        <option>Srilanka</option>
+      </select>
+    </div>
+
+    <script>
+      var countriesList = [
+        "India",
+        "USA",
+        "Iran",
+        "UK",
+        "Pakistan",
+        "Srilanka",
+      ];
+
+      var filteredEle = document.getElementById("countriesOptions");
+
+      function filter() {
+        var x = document.getElementById("searchTxt").value;
+        applyFilter(x);
+      }
+
+      function applyFilter(searchTxt) {
+        searchTxt = searchTxt.toLowerCase();
+
+        // sort with priority
+        var sortedList = countriesList.slice().sort(function (a, b) {
+          var aLower = a.toLowerCase();
+          var bLower = b.toLowerCase();
+
+          var aStarts = aLower.startsWith(searchTxt);
+          var bStarts = bLower.startsWith(searchTxt);
+
+          // Priority 1: startsWith
+          if (aStarts && !bStarts) return -1;
+          if (!aStarts && bStarts) return 1;
+
+          // Priority 2: includes
+          var aIncludes = aLower.includes(searchTxt);
+          var bIncludes = bLower.includes(searchTxt);
+
+          if (aIncludes && !bIncludes) return -1;
+          if (!aIncludes && bIncludes) return 1;
+
+          // Priority 3: alphabetical
+          return a.localeCompare(b);
+        });
+
+        // update dropdown
+        var optionsHTML = "";
+        for (var i = 0; i < sortedList.length; i++) {
+          optionsHTML += "<option>" + sortedList[i] + "</option>";
+        }
+
+        filteredEle.innerHTML = optionsHTML;
+      }
+    </script>
+  </body>
+</html>
